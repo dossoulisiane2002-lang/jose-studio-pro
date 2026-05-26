@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a0505" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="JOSE Studio PRO - transforme ton texte en beat, voix et export WAV." />
+  <title>JOSE - Studio PRO</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/lunari.css" />
+</head>
+<body>
+  <canvas id="viz" class="viz-canvas" aria-hidden="true"></canvas>
+  <div class="bg-orbs"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="logo-pulse">J</span>
+        <div>
+          <h1>JOSE</h1>
+          <span class="tag">STUDIO PRO · BEAT · VOIX · EXPORT</span>
+        </div>
+      </div>
+      <button type="button" class="btn-ghost" id="btnInstall" hidden>+ App</button>
+      <button type="button" class="btn-ghost" id="btnSettings" aria-label="Parametres">⚙</button>
+    </header>
+
+    <section class="screen active" id="screenCreate">
+      <p class="hero-text"><span class="gold">Ton texte</span> devient une production complete avec drops, 808 et voix doubles.</p>
+
+      <div class="style-scroll" id="styleChips"></div>
+
+      <div class="card card-pro">
+        <label>Paroles</label>
+        <div class="lyrics-source">
+          <button type="button" class="chip-source active" data-source="custom">Mon texte</button>
+          <button type="button" class="chip-source" data-source="auto">Auto IA</button>
+        </div>
+
+        <div id="blockCustom">
+          <textarea id="customLyrics" rows="7" placeholder="Ecris ou colle ton texte...&#10;&#10;Chaque ligne = une phrase&#10;JOSE transforme tout en son PRO"></textarea>
+          <p class="field-hint">Plus de lignes = morceau plus long · Voix doubles + harmonies</p>
+        </div>
+
+        <div id="blockAuto" hidden>
+          <label>Theme / vibe</label>
+          <input type="text" id="theme" placeholder="Ambition, rue, love toxic..." value="nuit de boss, coeur en beton" />
+        </div>
+
+        <label>Langue</label>
+        <select id="lang">
+          <option value="fr">Francais</option>
+          <option value="en">English</option>
+          <option value="franglais">Franglais</option>
+        </select>
+
+        <label>Mode production</label>
+        <div class="voice-modes">
+          <button type="button" class="chip-voice active" data-voice="song">Full track</button>
+          <button type="button" class="chip-voice" data-voice="rap">Rap live</button>
+          <button type="button" class="chip-voice" data-voice="beat">Beat only</button>
+        </div>
+
+        <label>Intensite <span id="intensityVal" class="gold">90</span>%</label>
+        <input type="range" id="intensity" min="50" max="100" value="90" />
+
+        <label>BPM <span id="bpmVal">98</span></label>
+        <input type="range" id="bpm" min="70" max="170" value="98" />
+
+        <label>Energie</label>
+        <select id="energy">
+          <option value="low">Smooth</option>
+          <option value="mid">Hard</option>
+          <option value="high" selected>MAX</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-hit" id="btnGenerate">
+        <span class="btn-shine"></span>
+        PRODUIRE LE SON
+      </button>
+    </section>
+
+    <section class="screen" id="screenStudio">
+      <div class="tabs-mobile">
+        <button type="button" class="tab active" data-tab="lyrics">Paroles</button>
+        <button type="button" class="tab" data-tab="producer">Prod</button>
+        <button type="button" class="tab" data-tab="tiktok">Viral</button>
+      </div>
+      <div id="tabLyrics" class="tab-panel active">
+        <pre id="lyricsOut" class="lyrics-box">-</pre>
+        <button type="button" class="btn-secondary full" id="btnCopy">Copier</button>
+      </div>
+      <div id="tabProducer" class="tab-panel">
+        <pre id="producerOut" class="lyrics-box">-</pre>
+      </div>
+      <div id="tabTiktok" class="tab-panel">
+        <pre id="tiktokOut" class="lyrics-box">-</pre>
+      </div>
+    </section>
+
+    <section class="screen" id="screenTrack">
+      <div class="track-card">
+        <div class="track-art">
+          <div class="disc" id="disc"><span class="disc-letter">J</span></div>
+        </div>
+        <h2 id="trackTitle">Aucun son</h2>
+        <p id="trackMeta" class="track-meta">Produis un morceau pour commencer</p>
+        <p class="status" id="status">Pret · JOSE STUDIO</p>
+      </div>
+      <div class="track-actions">
+        <button type="button" class="btn-play-big" id="btnPlay" disabled aria-label="Lire">▶</button>
+        <button type="button" class="btn-round" id="btnStop" disabled aria-label="Stop">■</button>
+        <button type="button" class="btn-round" id="btnDownload" disabled aria-label="Telecharger">↓</button>
+        <button type="button" class="btn-round" id="btnShare" disabled aria-label="Partager">↗</button>
+      </div>
+      <p class="hint-center">WAV PRO · Drops · 808 slides · Voix doubles · Partage mobile</p>
+    </section>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-screen="Create">
+        <span>⚡</span><small>Creer</small>
+      </button>
+      <button type="button" class="nav-item" data-screen="Studio">
+        <span>✎</span><small>Studio</small>
+      </button>
+      <button type="button" class="nav-item" data-screen="Track">
+        <span>♪</span><small>Piste</small>
+      </button>
+    </nav>
+  </div>
+
+  <dialog id="settingsDialog" class="dialog">
+    <form method="dialog">
+      <h3>JOSE - Parametres</h3>
+      <p class="hint">API optionnelle pour des paroles IA avancees</p>
+      <label>URL API</label>
+      <input type="url" id="apiUrl" placeholder="https://api.openai.com/v1" />
+      <label>Cle API</label>
+      <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off" />
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="btnClearKey">Effacer</button>
+        <button type="submit" class="btn-hit small">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/lyrics-engine.js"></script>
+  <script src="js/beat-engine.js"></script>
+  <script src="js/vocal-engine.js"></script>
+  <script src="js/mix-engine.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  </script>
+</body>
+</html>

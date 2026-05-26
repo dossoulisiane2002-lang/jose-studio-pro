@@ -1,0 +1,19 @@
+{
+  "name": "JOSE - Studio PRO",
+  "short_name": "JOSE",
+  "description": "Studio PRO mobile - ton texte devient un morceau avec beat, voix et export WAV.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0404",
+  "theme_color": "#1a0505",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
