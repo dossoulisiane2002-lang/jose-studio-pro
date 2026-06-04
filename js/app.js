@@ -18,8 +18,8 @@
   ];
 
   let selectedStyle = "rap_fr";
-  let voiceMode = "song";
-  let lyricsSource = "custom";
+  let voiceMode = "rap";
+  let lyricsSource = "auto";
   let lastBuffer = null;
   let lastBlob = null;
   let lastHook = "";
@@ -79,6 +79,15 @@
     document.querySelector(`[data-screen="${name}"]`)?.classList.add("active");
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     $("screen" + name)?.classList.add("active");
+  }
+
+  function withTimeout(promise, ms, message) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        setTimeout(() => reject(new Error(message)), ms);
+      }),
+    ]);
   }
 
   function buildStyleChips() {
@@ -270,7 +279,8 @@
     const lang = langEl.value;
     const bpm = +bpmEl.value;
     const energy = energyEl.value;
-    const withVocals = voiceMode === "song";
+    const isRap = LunariLyrics.isRapStyle?.(style);
+    const withVocals = voiceMode === "song" && !isRap;
     const useCustom = lyricsSource === "custom";
 
     if (useCustom && voiceMode !== "beat") {
@@ -314,22 +324,37 @@
         tiktokOut.textContent = "-";
       }
 
-      statusEl.textContent = withVocals ? "Mix PRO · drops · 808 · voix doubles..." : "Beat PRO...";
-      lastBuffer = await LunariMix.renderFullTrack({
-        style,
-        bpm,
-        energy,
-        intensity,
-        lyrics: lastLyrics,
-        withVocals: withVocals && !!lastLyrics,
-        durationBars,
-      });
+      durationBars = Math.min(durationBars, isRap ? 6 : 8);
+      statusEl.textContent = withVocals ? "Mix PRO · drops · voix..." : "Beat rap rapide...";
+      try {
+        lastBuffer = await withTimeout(LunariMix.renderFullTrack({
+          style,
+          bpm,
+          energy,
+          intensity,
+          lyrics: lastLyrics,
+          withVocals: withVocals && !!lastLyrics,
+          durationBars,
+        }), 14000, "Rendu audio trop long");
+      } catch (renderErr) {
+        console.warn(renderErr);
+        statusEl.textContent = "Rendu long, creation d'un beat court...";
+        lastBuffer = await withTimeout(LunariMix.renderFullTrack({
+          style,
+          bpm,
+          energy,
+          intensity: Math.min(intensity, 80),
+          lyrics: "",
+          withVocals: false,
+          durationBars: 4,
+        }), 9000, "Rendu audio indisponible");
+      }
 
       lastBlob = LunariMix.bufferToWav(lastBuffer);
       const styleLabel = STYLES.find((s) => s.id === style)?.label || style;
       trackTitle.textContent = lastHook || "JOSE Track";
       trackMeta.textContent = `${styleLabel} · ${bpm} BPM · ${intensity}% · ${Math.round(lastBuffer.duration)}s`;
-      statusEl.textContent = withVocals ? "BANGER PRET · JOSE" : "Beat PRO pret";
+      statusEl.textContent = isRap ? "RAP IA PRET · appuie sur lecture" : withVocals ? "BANGER PRET · JOSE" : "Beat PRO pret";
 
       btnPlay.disabled = false;
       btnStop.disabled = false;

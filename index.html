@@ -40,16 +40,16 @@
       <div class="card card-pro">
         <label>Paroles</label>
         <div class="lyrics-source">
-          <button type="button" class="chip-source active" data-source="custom">Mon texte</button>
-          <button type="button" class="chip-source" data-source="auto">Auto IA</button>
+          <button type="button" class="chip-source" data-source="custom">Mon texte</button>
+          <button type="button" class="chip-source active" data-source="auto">Auto IA</button>
         </div>
 
-        <div id="blockCustom">
+        <div id="blockCustom" hidden>
           <textarea id="customLyrics" rows="7" placeholder="Ecris ou colle ton texte...&#10;&#10;Chaque ligne = une phrase&#10;JOSE transforme tout en son PRO"></textarea>
           <p class="field-hint">Plus de lignes = morceau plus long · Voix doubles + harmonies</p>
         </div>
 
-        <div id="blockAuto" hidden>
+        <div id="blockAuto">
           <label>Theme / vibe</label>
           <input type="text" id="theme" placeholder="Ambition, rue, love toxic..." value="nuit de boss, coeur en beton" />
         </div>
@@ -63,8 +63,8 @@
 
         <label>Mode production</label>
         <div class="voice-modes">
-          <button type="button" class="chip-voice active" data-voice="song">Full track</button>
-          <button type="button" class="chip-voice" data-voice="rap">Rap live</button>
+          <button type="button" class="chip-voice" data-voice="song">Full track</button>
+          <button type="button" class="chip-voice active" data-voice="rap">Rap live</button>
           <button type="button" class="chip-voice" data-voice="beat">Beat only</button>
         </div>
 

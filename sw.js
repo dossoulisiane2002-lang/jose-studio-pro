@@ -1,4 +1,4 @@
-const CACHE = "jose-v4-offline";
+const CACHE = "jose-v5-offline";
 const ASSETS = [
   "./index.html",
   "./css/lunari.css",
@@ -25,23 +25,30 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 
-function isAppRequest(url) {
-  return url.includes("/lunari/") || url.endsWith(":8765/") || url.includes(":8765/index");
+async function networkFirst(request, fallbackPath) {
+  const cache = await caches.open(CACHE);
+  try {
+    const fresh = await fetch(request);
+    if (fresh.ok) cache.put(request, fresh.clone());
+    return fresh;
+  } catch (_) {
+    return (await caches.match(request)) || caches.match(fallbackPath);
+  }
 }
 
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
 
   const url = new URL(e.request.url);
+  const isCodeAsset = url.pathname.endsWith(".js") || url.pathname.endsWith(".css") || url.pathname.endsWith(".json");
 
   if (e.request.mode === "navigate" || e.request.destination === "document") {
-    e.respondWith(
-      caches.match("./index.html").then(
-        (cached) =>
-          cached ||
-          fetch(e.request).catch(() => caches.match("./index.html"))
-      )
-    );
+    e.respondWith(networkFirst(e.request, "./index.html"));
+    return;
+  }
+
+  if (isCodeAsset) {
+    e.respondWith(networkFirst(e.request, "./index.html"));
     return;
   }
 
@@ -50,10 +57,7 @@ self.addEventListener("fetch", (e) => {
       if (cached) return cached;
       return fetch(e.request)
         .then((res) => {
-          if (res.ok && (url.pathname.endsWith(".js") || url.pathname.endsWith(".css"))) {
-            const clone = res.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, clone));
-          }
+          if (res.ok) caches.open(CACHE).then((c) => c.put(e.request, res.clone()));
           return res;
         })
         .catch(() => caches.match("./index.html"));

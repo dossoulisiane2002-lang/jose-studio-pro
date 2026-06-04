@@ -41,7 +41,8 @@ const LunariMix = (() => {
   }
 
   async function renderFullTrack({ style, bpm, energy, lyrics, withVocals, durationBars, intensity = 85 }) {
-    const duration = LunariBeat.calcDuration(bpm, durationBars);
+    const safeBars = Math.max(2, Math.min(durationBars || LunariBeat.BARS, 8));
+    const duration = LunariBeat.calcDuration(bpm, safeBars);
     const offline = new OfflineAudioContext(2, Math.ceil(duration * 44100), 44100);
 
     const master = offline.createGain();
@@ -63,7 +64,7 @@ const LunariMix = (() => {
     vocalBus.connect(comp);
 
     const beatMeta = LunariBeat.scheduleBeat(offline, beatBus, {
-      style, bpm, energy, durationBars, intensity,
+      style, bpm, energy, durationBars: safeBars, intensity,
     });
 
     if (withVocals && lyrics) {
